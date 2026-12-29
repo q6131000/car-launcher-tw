@@ -1,4 +1,3 @@
-yaml
 name: Build Car Launcher APK
 on: [push, workflow_dispatch]
 jobs:
