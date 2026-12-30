@@ -196,14 +196,12 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.cardClock).setOnClickListener {
             lastLocation?.let { fetchWeather(it, force = true) }
         }
-        findViewById<View>(R.id.cardMusic).setOnClickListener {
-            radioPanel.visibility = View.VISIBLE
-        }
+        findViewById<View>(R.id.cardMusic).setOnClickListener { showYoutube() }
         findViewById<View>(R.id.cardSpeed).setOnClickListener { showMap() }
         findViewById<View>(R.id.cardFm).setOnClickListener {
             radioPanel.visibility = View.VISIBLE
         }
-        cardPlayPause.setOnClickListener { if (isPlaying) pauseRadio() else playRadio() }
+        cardPlayPause.setOnClickListener { showYoutube() }
         findViewById<Button>(R.id.btnMap).setOnClickListener { showMap() }
         findViewById<Button>(R.id.btnMap).setOnLongClickListener {
             launchApp("com.google.android.apps.maps", "Google 地圖"); true
@@ -456,7 +454,6 @@ class MainActivity : Activity() {
                 it.start(); this@MainActivity.isPlaying = true
                 stationText.text = "♪ $name"
                 btnPlayPause.text = "⏸ 暫停"
-                cardPlayPause.text = "⏸ 暫停"
                 updateStatusBar()
             }
             setOnErrorListener { _, _, _ ->
@@ -469,7 +466,6 @@ class MainActivity : Activity() {
 
     private fun pauseRadio() {
         player?.pause(); isPlaying = false; btnPlayPause.text = "▶ 播放"
-        cardPlayPause.text = "▶ 播放"
         updateStatusBar()
     }
 
