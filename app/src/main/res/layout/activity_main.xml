@@ -6,6 +6,17 @@
     android:orientation="vertical"
     android:padding="12dp">
 
+    <!-- 上方狀態列 -->
+    <TextView
+        android:id="@+id/statusText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#16213A"
+        android:padding="8dp"
+        android:text="--:--・GPS 定位中"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp" />
+
     <!-- 上方工具列 -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -131,7 +142,7 @@
     <LinearLayout
         android:id="@+id/shortcuts"
         android:layout_width="match_parent"
-        android:layout_height="76dp"
+        android:layout_height="104dp"
         android:layout_marginTop="4dp"
         android:orientation="horizontal" />
 </LinearLayout>

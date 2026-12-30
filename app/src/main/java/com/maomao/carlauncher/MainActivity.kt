@@ -45,6 +45,9 @@ class MainActivity : Activity() {
     private lateinit var radioPanel: View
     private lateinit var stationText: TextView
     private lateinit var btnPlayPause: Button
+    private lateinit var statusText: TextView
+    private var statusWeather = ""
+    private var statusGps = "GPS 定位中"
 
     private var lastLocation: Location? = null
     private var lastWeatherAt = 0L
@@ -89,6 +92,7 @@ class MainActivity : Activity() {
         radioPanel = findViewById(R.id.radioPanel)
         stationText = findViewById(R.id.stationText)
         btnPlayPause = findViewById(R.id.btnPlayPause)
+        statusText = findViewById(R.id.statusText)
 
         setupWebView()
         setupButtons()
@@ -128,14 +132,36 @@ class MainActivity : Activity() {
         } else {
             "https://maps.google.com/maps?q=${encode(query)}&output=embed"
         }
-        webView.loadUrl(url)
+        // Google Maps Embed 只能放在 iframe 裡，直接 loadUrl 會顯示錯誤訊息
+        val html = """
+            <html><head><meta name="viewport" content="width=device-width, initial-scale=1">
+            <style>html,body{margin:0;padding:0;height:100%}iframe{border:0;width:100%;height:100%}</style>
+            </head><body><iframe src="$url" allowfullscreen loading="lazy"></iframe></body></html>
+        """.trimIndent()
+        webView.loadDataWithBaseURL("https://maps.google.com/", html, "text/html", "UTF-8", null)
     }
 
+    /** 優先開啟車機上的 YouTube App（原生版），沒裝才退回 WebView 網頁版 */
     private fun showYoutube(query: String? = null) {
         radioPanel.visibility = View.GONE
-        val url = if (query.isNullOrBlank()) "https://m.youtube.com/"
-        else "https://m.youtube.com/results?search_query=${encode(query)}"
-        webView.loadUrl(url)
+        val uri = if (query.isNullOrBlank()) Uri.parse("https://www.youtube.com/")
+        else Uri.parse("https://www.youtube.com/results?search_query=${encode(query)}")
+        val appIntent = Intent(Intent.ACTION_VIEW, uri).apply {
+            setPackage("com.google.android.youtube")
+        }
+        try {
+            startActivity(appIntent)
+        } catch (e: Exception) {
+            val url = if (query.isNullOrBlank()) "https://m.youtube.com/"
+            else "https://m.youtube.com/results?search_query=${encode(query)}"
+            webView.loadUrl(url)
+        }
+    }
+
+    private fun updateStatusBar() {
+        val time = SimpleDateFormat("HH:mm", Locale.TAIWAN).format(Date())
+        val radio = if (isPlaying) "・📻 ${stations[stationIndex].first}" else ""
+        statusText.text = "$time・$statusGps$statusWeather$radio"
     }
 
     private fun encode(s: String): String = URLEncoder.encode(s, "UTF-8")
@@ -144,7 +170,16 @@ class MainActivity : Activity() {
 
     private fun setupButtons() {
         findViewById<Button>(R.id.btnMap).setOnClickListener { showMap() }
+        findViewById<Button>(R.id.btnMap).setOnLongClickListener {
+            launchApp("com.google.android.apps.maps", "Google 地圖"); true
+        }
         findViewById<Button>(R.id.btnYoutube).setOnClickListener { showYoutube() }
+        findViewById<Button>(R.id.btnYoutube).setOnLongClickListener {
+            radioPanel.visibility = View.GONE
+            webView.loadUrl("https://m.youtube.com/")
+            toast("YouTube 網頁版")
+            true
+        }
         findViewById<Button>(R.id.btnRadio).setOnClickListener {
             radioPanel.visibility = View.VISIBLE
         }
@@ -232,6 +267,8 @@ class MainActivity : Activity() {
             val kmh = if (location.hasSpeed()) (location.speed * 3.6f).roundToInt() else 0
             speedText.text = kmh.toString()
             gpsText.text = "GPS %.5f, %.5f".format(location.latitude, location.longitude)
+            statusGps = "GPS $kmh km/h"
+            updateStatusBar()
             fetchWeather(location, force = false)
         }
         @Deprecated("Deprecated in Java")
@@ -277,6 +314,8 @@ class MainActivity : Activity() {
                 val desc = weatherDesc(cur.getInt("weather_code"))
                 runOnUiThread {
                     weatherText.text = "$desc  ${"%.1f".format(temp)}°C\n濕度 $hum%・風速 ${"%.0f".format(wind)} km/h"
+                    statusWeather = "・$desc ${"%.0f".format(temp)}°C"
+                    updateStatusBar()
                 }
             } catch (e: Exception) {
                 runOnUiThread { weatherText.text = "天氣載入失敗，點一下重試" }
@@ -307,7 +346,17 @@ class MainActivity : Activity() {
             val pkg = prefs.getString("pkg_$i", defaultShortcuts[i].second)!!
             val btn = Button(this).apply {
                 text = label
-                textSize = 17f
+                textSize = 15f
+                // 圖案 + 名稱：上方放 App 圖示，下方顯示名稱
+                try {
+                    val icon = packageManager.getApplicationIcon(pkg)
+                    val size = (44 * resources.displayMetrics.density).toInt()
+                    icon.setBounds(0, 0, size, size)
+                    setCompoundDrawables(null, icon, null, null)
+                    compoundDrawablePadding = 6
+                } catch (e: Exception) {
+                    // 沒裝的 App 沒有圖示，只顯示名稱
+                }
                 layoutParams = LinearLayout.LayoutParams(
                     0, LinearLayout.LayoutParams.MATCH_PARENT, 1f
                 ).apply { marginEnd = 8 }
@@ -364,6 +413,7 @@ class MainActivity : Activity() {
                 it.start(); this@MainActivity.isPlaying = true
                 stationText.text = "♪ $name"
                 btnPlayPause.text = "⏸ 暫停"
+                updateStatusBar()
             }
             setOnErrorListener { _, _, _ ->
                 stationText.text = "播放失敗：$name（檢查網路或串流網址）"
@@ -375,6 +425,7 @@ class MainActivity : Activity() {
 
     private fun pauseRadio() {
         player?.pause(); isPlaying = false; btnPlayPause.text = "▶ 播放"
+        updateStatusBar()
     }
 
     /** 嘗試開啟車機廠商內建 FM；各廠 package 不同，找不到就提示 */
@@ -400,6 +451,7 @@ class MainActivity : Activity() {
                 val now = Date()
                 clockText.text = timeFmt.format(now)
                 dateText.text = dateFmt.format(now)
+                updateStatusBar()
                 handler.postDelayed(this, 1000)
             }
         }
