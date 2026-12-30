@@ -2,147 +2,155 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0B1220"
+    android:background="#0A0F1A"
     android:orientation="vertical"
     android:padding="12dp">
 
-    <!-- 上方狀態列 -->
-    <TextView
-        android:id="@+id/statusText"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="#16213A"
-        android:padding="8dp"
-        android:text="--:--・GPS 定位中"
-        android:textColor="#FFFFFF"
-        android:textSize="16sp" />
-
-    <!-- 上方工具列 -->
+    <!-- 上方狀態列：左邊返回/首頁，右邊電壓/GPS/天氣/時間 -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="44dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="毛毛車機"
-            android:textColor="#FFFFFF"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+        <Button android:id="@+id/btnBack" android:layout_width="56dp" android:layout_height="wrap_content" android:background="@android:color/transparent" android:text="◁" android:textColor="#FFFFFF" android:textSize="22sp" />
+        <Button android:id="@+id/btnHome" android:layout_width="56dp" android:layout_height="wrap_content" android:background="@android:color/transparent" android:text="○" android:textColor="#FFFFFF" android:textSize="22sp" />
 
         <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
 
         <Button android:id="@+id/btnMap" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🗺 地圖" />
         <Button android:id="@+id/btnYoutube" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="▶ YouTube" />
         <Button android:id="@+id/btnRadio" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📻 收音機" />
-        <Button android:id="@+id/btnVoice" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎤 語音搜尋" />
+        <Button android:id="@+id/btnVoice" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎤 語音" />
+
+        <TextView
+            android:id="@+id/statusText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:gravity="end"
+            android:text="--:--"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp" />
     </LinearLayout>
 
-    <!-- 主區：左小工具 + 右 WebView -->
-    <LinearLayout
+    <!-- 主區：四張彩色卡片 / WebView / 收音機面板 -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="horizontal">
+        android:layout_marginTop="8dp"
+        android:layout_weight="1">
 
         <LinearLayout
-            android:layout_width="230dp"
+            android:id="@+id/homeCards"
+            android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="#16213A"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:orientation="horizontal">
 
-            <TextView android:id="@+id/clockText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="#FFFFFF" android:textSize="40sp" android:textStyle="bold" />
-            <TextView android:id="@+id/dateText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#9FB3D9" android:textSize="15sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
-                android:text="GPS 時速"
-                android:textColor="#9FB3D9"
-                android:textSize="14sp" />
-
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="bottom" android:orientation="horizontal">
-                <TextView android:id="@+id/speedText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="#4ADE80" android:textSize="64sp" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:text=" km/h" android:textColor="#9FB3D9" android:textSize="16sp" />
-            </LinearLayout>
-
-            <TextView android:id="@+id/gpsText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="GPS 定位中…" android:textColor="#9FB3D9" android:textSize="13sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
-                android:text="天氣（點一下重新整理）"
-                android:textColor="#9FB3D9"
-                android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/weatherText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="等待定位後載入天氣…"
-                android:textColor="#FFFFFF"
-                android:textSize="18sp" />
-        </LinearLayout>
-
-        <FrameLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="12dp"
-            android:layout_weight="1">
-
-            <WebView
-                android:id="@+id/webView"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-
-            <!-- 收音機面板，蓋在 WebView 上 -->
             <LinearLayout
-                android:id="@+id/radioPanel"
-                android:layout_width="match_parent"
+                android:id="@+id/cardClock"
+                android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:background="#101B31"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1"
+                android:background="@drawable/card_clock"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:padding="24dp"
-                android:visibility="gone">
-
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📻 網路收音機" android:textColor="#FFFFFF" android:textSize="30sp" android:textStyle="bold" />
-                <TextView android:id="@+id/stationText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="尚未播放" android:textColor="#9FB3D9" android:textSize="20sp" />
-
-                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:orientation="horizontal">
-                    <Button android:id="@+id/btnPrevStation" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⏮ 上一台" />
-                    <Button android:id="@+id/btnPlayPause" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="▶ 播放" />
-                    <Button android:id="@+id/btnNextStation" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="下一台 ⏭" />
-                </LinearLayout>
-
-                <Button
-                    android:id="@+id/btnFm"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
-                    android:text="開啟車機內建 FM 收音機" />
+                android:padding="14dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🕐" android:textSize="54sp" />
+                <TextView android:id="@+id/clockText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="#FFFFFF" android:textSize="46sp" android:textStyle="bold" />
+                <TextView android:id="@+id/dateText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="#E0FFF4" android:textSize="15sp" />
+                <TextView android:id="@+id/weatherText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:gravity="center" android:text="等待定位後載入天氣…" android:textColor="#FFFFFF" android:textSize="16sp" />
             </LinearLayout>
-        </FrameLayout>
-    </LinearLayout>
 
-    <!-- 底部 6 個自定義快捷鍵：長按更換 App -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:text="快捷鍵（長按任一格可更換 App）"
-        android:textColor="#9FB3D9"
-        android:textSize="13sp" />
+            <LinearLayout
+                android:id="@+id/cardMusic"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1"
+                android:background="@drawable/card_music"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="14dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="💿" android:textSize="72sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="音樂電台" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
+                <Button android:id="@+id/cardPlayPause" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="▶ 播放" />
+            </LinearLayout>
 
+            <LinearLayout
+                android:id="@+id/cardSpeed"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1"
+                android:background="@drawable/card_speed"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="14dp">
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="bottom" android:orientation="horizontal">
+                    <TextView android:id="@+id/speedText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="#FFFFFF" android:textSize="64sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="14dp" android:text=" 公里/時" android:textColor="#DBEAFE" android:textSize="15sp" />
+                </LinearLayout>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🧭" android:textSize="64sp" />
+                <TextView android:id="@+id/gpsText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="GPS 定位中…" android:textColor="#DBEAFE" android:textSize="13sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="點一下開地圖" android:textColor="#FFFFFF" android:textSize="14sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/cardFm"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/card_fm"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="14dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📻" android:textSize="64sp" />
+                <TextView android:id="@+id/fmStationText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center" android:text="警廣全國治安交通網" android:textColor="#FFFFFF" android:textSize="19sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="點一下選電台" android:textColor="#FFF7ED" android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <WebView
+            android:id="@+id/webView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/radioPanel"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#101B31"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:visibility="gone">
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📻 台灣收音機" android:textColor="#FFFFFF" android:textSize="30sp" android:textStyle="bold" />
+            <TextView android:id="@+id/stationText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="尚未播放" android:textColor="#9FB3D9" android:textSize="20sp" />
+
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:orientation="horizontal">
+                <Button android:id="@+id/btnPrevStation" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⏮ 上一台" />
+                <Button android:id="@+id/btnPlayPause" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="▶ 播放" />
+                <Button android:id="@+id/btnNextStation" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="下一台 ⏭" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnFm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="開啟車機內建 FM 收音機" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- 底部 6 個 App 快捷鍵：圖示 + 名稱，長按更換 -->
     <LinearLayout
         android:id="@+id/shortcuts"
         android:layout_width="match_parent"
         android:layout_height="104dp"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="10dp"
         android:orientation="horizontal" />
 </LinearLayout>

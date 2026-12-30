@@ -4,6 +4,9 @@ import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.Color
+import android.os.BatteryManager
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationListener
@@ -46,6 +49,9 @@ class MainActivity : Activity() {
     private lateinit var stationText: TextView
     private lateinit var btnPlayPause: Button
     private lateinit var statusText: TextView
+    private lateinit var homeCards: View
+    private lateinit var cardPlayPause: Button
+    private lateinit var fmStationText: TextView
     private var statusWeather = ""
     private var statusGps = "GPS 定位中"
 
@@ -93,13 +99,16 @@ class MainActivity : Activity() {
         stationText = findViewById(R.id.stationText)
         btnPlayPause = findViewById(R.id.btnPlayPause)
         statusText = findViewById(R.id.statusText)
+        homeCards = findViewById(R.id.homeCards)
+        cardPlayPause = findViewById(R.id.cardPlayPause)
+        fmStationText = findViewById(R.id.fmStationText)
 
         setupWebView()
         setupButtons()
         setupShortcuts()
         startClock()
         requestLocationPermission()
-        showMap()
+        showHome()
     }
 
     // ---------- WebView / 地圖 / YouTube ----------
@@ -123,8 +132,16 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun showHome() {
+        radioPanel.visibility = View.GONE
+        webView.visibility = View.GONE
+        homeCards.visibility = View.VISIBLE
+    }
+
     private fun showMap(query: String? = null) {
         radioPanel.visibility = View.GONE
+        homeCards.visibility = View.GONE
+        webView.visibility = View.VISIBLE
         val url = if (query.isNullOrBlank()) {
             val lat = lastLocation?.latitude ?: 25.0330
             val lon = lastLocation?.longitude ?: 121.5654
@@ -144,6 +161,8 @@ class MainActivity : Activity() {
     /** 優先開啟車機上的 YouTube App（原生版），沒裝才退回 WebView 網頁版 */
     private fun showYoutube(query: String? = null) {
         radioPanel.visibility = View.GONE
+        homeCards.visibility = View.GONE
+        webView.visibility = View.VISIBLE
         val uri = if (query.isNullOrBlank()) Uri.parse("https://www.youtube.com/")
         else Uri.parse("https://www.youtube.com/results?search_query=${encode(query)}")
         val appIntent = Intent(Intent.ACTION_VIEW, uri).apply {
@@ -160,8 +179,11 @@ class MainActivity : Activity() {
 
     private fun updateStatusBar() {
         val time = SimpleDateFormat("HH:mm", Locale.TAIWAN).format(Date())
-        val radio = if (isPlaying) "・📻 ${stations[stationIndex].first}" else ""
-        statusText.text = "$time・$statusGps$statusWeather$radio"
+        val battery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val mv = battery?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
+        val volt = if (mv > 0) "🔋 ${"%.1f".format(mv / 1000f)}V  " else ""
+        val radio = if (isPlaying) "  📻 ${stations[stationIndex].first}" else ""
+        statusText.text = "$volt📍 $statusGps$statusWeather$radio  $time"
     }
 
     private fun encode(s: String): String = URLEncoder.encode(s, "UTF-8")
@@ -169,6 +191,19 @@ class MainActivity : Activity() {
     // ---------- 按鈕 ----------
 
     private fun setupButtons() {
+        findViewById<Button>(R.id.btnHome).setOnClickListener { showHome() }
+        findViewById<Button>(R.id.btnBack).setOnClickListener { onBackPressed() }
+        findViewById<View>(R.id.cardClock).setOnClickListener {
+            lastLocation?.let { fetchWeather(it, force = true) }
+        }
+        findViewById<View>(R.id.cardMusic).setOnClickListener {
+            radioPanel.visibility = View.VISIBLE
+        }
+        findViewById<View>(R.id.cardSpeed).setOnClickListener { showMap() }
+        findViewById<View>(R.id.cardFm).setOnClickListener {
+            radioPanel.visibility = View.VISIBLE
+        }
+        cardPlayPause.setOnClickListener { if (isPlaying) pauseRadio() else playRadio() }
         findViewById<Button>(R.id.btnMap).setOnClickListener { showMap() }
         findViewById<Button>(R.id.btnMap).setOnLongClickListener {
             launchApp("com.google.android.apps.maps", "Google 地圖"); true
@@ -176,6 +211,8 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.btnYoutube).setOnClickListener { showYoutube() }
         findViewById<Button>(R.id.btnYoutube).setOnLongClickListener {
             radioPanel.visibility = View.GONE
+            homeCards.visibility = View.GONE
+            webView.visibility = View.VISIBLE
             webView.loadUrl("https://m.youtube.com/")
             toast("YouTube 網頁版")
             true
@@ -236,6 +273,8 @@ class MainActivity : Activity() {
             }
             else -> {
                 radioPanel.visibility = View.GONE
+                homeCards.visibility = View.GONE
+                webView.visibility = View.VISIBLE
                 webView.loadUrl("https://www.google.com/search?q=${encode(text)}")
             }
         }
@@ -347,10 +386,13 @@ class MainActivity : Activity() {
             val btn = Button(this).apply {
                 text = label
                 textSize = 15f
+                isAllCaps = false
+                setTextColor(Color.WHITE)
+                setBackgroundColor(Color.TRANSPARENT)
                 // 圖案 + 名稱：上方放 App 圖示，下方顯示名稱
                 try {
                     val icon = packageManager.getApplicationIcon(pkg)
-                    val size = (44 * resources.displayMetrics.density).toInt()
+                    val size = (52 * resources.displayMetrics.density).toInt()
                     icon.setBounds(0, 0, size, size)
                     setCompoundDrawables(null, icon, null, null)
                     compoundDrawablePadding = 6
@@ -400,6 +442,7 @@ class MainActivity : Activity() {
     private fun playRadio() {
         val (name, url) = stations[stationIndex]
         stationText.text = "載入中：$name"
+        fmStationText.text = name
         player?.release()
         player = MediaPlayer().apply {
             setAudioAttributes(
@@ -413,6 +456,7 @@ class MainActivity : Activity() {
                 it.start(); this@MainActivity.isPlaying = true
                 stationText.text = "♪ $name"
                 btnPlayPause.text = "⏸ 暫停"
+                cardPlayPause.text = "⏸ 暫停"
                 updateStatusBar()
             }
             setOnErrorListener { _, _, _ ->
@@ -425,6 +469,7 @@ class MainActivity : Activity() {
 
     private fun pauseRadio() {
         player?.pause(); isPlaying = false; btnPlayPause.text = "▶ 播放"
+        cardPlayPause.text = "▶ 播放"
         updateStatusBar()
     }
 
@@ -465,7 +510,8 @@ class MainActivity : Activity() {
     override fun onBackPressed() {
         // Launcher：WebView 可返回就返回，否則留在桌面
         if (radioPanel.visibility == View.VISIBLE) radioPanel.visibility = View.GONE
-        else if (webView.canGoBack()) webView.goBack()
+        else if (webView.visibility == View.VISIBLE && webView.canGoBack()) webView.goBack()
+        else if (webView.visibility == View.VISIBLE) showHome()
     }
 
     override fun onDestroy() {
